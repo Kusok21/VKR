@@ -4,15 +4,15 @@ import { RadioGroup } from "@headlessui/react";
 import { Link } from "react-router-dom";
 
 const accounts = [
+    {
+    id: "374ed1e4-481b-4074-a26e-6137657c6e35",
+    fullName: "Даниил Фролов",
+    picture: "374ed1e4-481b-4074-a26e-6137657c6e35/1.jpg",
+  },
   {
     id: "88421e2c-ca7a-4332-815f-6e12824e2d05",
     fullName: "Стасян Авторитет",
     picture: "/88421e2c-ca7a-4332-815f-6e12824e2d05/1.jpg",
-  },
-  {
-    id: "374ed1e4-481b-4074-a26e-6137657c6e35",
-    fullName: "Даниил Фролов",
-    picture: "374ed1e4-481b-4074-a26e-6137657c6e35/1.jpg",
   },
   {
     id: "43332f46-89a4-435c-880e-4d72bb51149a",
