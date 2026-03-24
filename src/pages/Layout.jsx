@@ -17,7 +17,7 @@ function Layout() {
   }
 
   return (
-    <div className="h-screen flex flex-col justify-between">
+    <div className="app-shell flex min-h-screen flex-col justify-between px-4 py-6 md:px-8">
       <Outlet className="grow" />
       <Footer />
     </div>

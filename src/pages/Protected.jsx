@@ -19,12 +19,12 @@ function Protected() {
   }
 
   return (
-    <div className="bg-white pt-40 md:pt-60">
-      <div className="mx-auto max-w-7xl">
-        <h2 className="text-center text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl mb-12">
-          Вы успешно зарегестрировались!
-        </h2>
-        <div className="text-center mb-24">
+    <div className="py-16 md:py-24">
+      <div className="mx-auto max-w-4xl">
+        <div className="glass-card rounded-3xl px-6 py-12 text-center md:px-12">
+          <h2 className="text-center text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl mb-8">
+            Вы успешно зарегестрировались!
+          </h2>
           <img
             className="mx-auto mb-8 object-cover h-48 w-48 rounded-full"
             src={
@@ -38,7 +38,7 @@ function Protected() {
             alt={account.fullName}
           />
           <h1
-            className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl bg-clip-text text-transparent bg-gradient-to-r from-red-500 to-red-800"
+            className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl"
             style={{
               lineHeight: "1.5",
             }}
@@ -50,23 +50,18 @@ function Protected() {
               localStorage.removeItem("faceAuth");
               navigate("/");
             }}
-            className="flex gap-2 mt-12 w-fit mx-auto cursor-pointer z-10 py-3 px-6 rounded-full bg-gradient-to-r from-red-400 to-red-600"
+            className="dock-action flex h-20 w-20 flex-col items-center justify-center rounded-2xl text-[11px] font-semibold tracking-tight mt-10 mx-auto cursor-pointer z-10"
           >
-            <span className="text-white">Выход</span>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="white"
-              className="w-6 h-6"
-            >
+            <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
               <path
+                d="M15 12H8M12 6l-4 6 4 6M16 5h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3"
+                stroke="currentColor"
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"
               />
             </svg>
+            Выход
           </div>
         </div>
       </div>

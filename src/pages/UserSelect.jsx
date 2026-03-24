@@ -52,7 +52,7 @@ function UserSelect() {
   };
 
   return (
-    <div className="h-full flex flex-col items-center justify-center gap-[24px] w-full max-w-[720px] mx-auto">
+    <div className="glass-card h-full flex flex-col items-center justify-center gap-[24px] w-full max-w-[820px] mx-auto rounded-3xl px-6 py-10 md:px-12">
       <h1 className="text-2xl font-semibold">Выберите пользователя</h1>
       <div className="w-full p-4 text-right">
         <div className="mx-auto w-full max-w-md">
@@ -91,7 +91,7 @@ function UserSelect() {
             <div className="flex flex-col items-center justify-center w-full mt-3">
               <label
                 htmlFor="dropzone-file"
-                className="flex flex-col items-center justify-center w-full border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:border-sky-200 hover:bg-gray-100"
+                className="glass-card flex flex-col items-center justify-center w-full border-2 border-dashed border-white/40 rounded-2xl cursor-pointer hover:border-white/70"
               >
                 <div className="flex flex-col items-center justify-center py-4">
                   <svg
@@ -158,27 +158,24 @@ function UserSelect() {
               )}
             </div>
           )}
-          <Link
-            to="/login"
-            state={{ account: selected }}
-            className="mt-4 inline-flex items-center rounded-md bg-sky-500 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-sky-600"
-          >
-            Продолжить
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="ml-1.5 h-5 w-5"
+          <div className="mt-4 flex justify-center">
+            <Link
+              to="/login"
+              state={{ account: selected }}
+              className="dock-action flex h-20 w-20 flex-col items-center justify-center rounded-2xl text-[11px] font-semibold tracking-tight"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4.5 12h15m0 0l-6.75-6.75M19.5 12l-6.75 6.75"
-              />
-            </svg>
-          </Link>
+              <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
+                <path
+                  d="M5 12h10M13 6l4 6-4 6"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Вход
+            </Link>
+          </div>
         </div>
       </div>
     </div>

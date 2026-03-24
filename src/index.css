@@ -1,3 +1,131 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.35);
+    --glass-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+    --glass-highlight: rgba(255, 255, 255, 0.85);
+    --accent: #60a5fa;
+    --accent-strong: #3b82f6;
+    --text-strong: #0f172a;
+    --text-soft: #475569;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    font-family: "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI",
+      system-ui, sans-serif;
+    color: var(--text-strong);
+    background: radial-gradient(
+        1200px 600px at 20% 10%,
+        rgba(96, 165, 250, 0.25),
+        rgba(255, 255, 255, 0)
+      ),
+      radial-gradient(
+        900px 500px at 85% 20%,
+        rgba(148, 163, 184, 0.25),
+        rgba(255, 255, 255, 0)
+      ),
+      radial-gradient(
+        1000px 700px at 50% 90%,
+        rgba(191, 219, 254, 0.35),
+        rgba(255, 255, 255, 0)
+      ),
+      radial-gradient(
+        rgba(15, 23, 42, 0.06) 1px,
+        transparent 1px
+      ),
+      #f8fafc;
+    background-size: auto, auto, auto, 22px 22px, auto;
+  }
+}
+
+@layer components {
+  .app-shell {
+    min-height: 100%;
+    backdrop-filter: blur(18px);
+  }
+
+  .glass-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .glass-button {
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: var(--text-strong);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .glass-button:hover {
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  .glass-button-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.35);
+  }
+
+  .glass-button-primary:hover {
+    filter: brightness(1.03);
+  }
+
+  .dock-item {
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: var(--text-strong);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .dock-item:hover {
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  .dock-item-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.35);
+  }
+
+  .dock-item-primary:hover {
+    background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+    filter: none;
+  }
+
+  .dock-action {
+    background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform 150ms ease-out;
+  }
+
+  .dock-action:hover {
+    transform: scale(1.08);
+  }
+
+  .dock-action:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+  }
+}

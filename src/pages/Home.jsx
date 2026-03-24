@@ -1,64 +1,214 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { exportAccessLogCsv } from "../utils/auditLog";
 
 function Home() {
+  const dockRef = useRef(null);
+  const itemRefs = useRef([]);
+  const [mouseX, setMouseX] = useState(null);
+
+  const dockItems = [
+    {
+      id: "face",
+      label: "Вход по лицу",
+      type: "link",
+      to: "/user-select",
+      primary: true,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
+          <path
+            d="M7 4H5a1 1 0 0 0-1 1v2M17 4h2a1 1 0 0 1 1 1v2M7 20H5a1 1 0 0 1-1-1v-2M17 20h2a1 1 0 0 0 1-1v-2"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M8.5 10.5a1.5 1.5 0 1 0 0-3M15.5 10.5a1.5 1.5 0 1 0 0-3M9 14c1 .8 2 .8 3 .8s2 0 3-.8"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      ),
+    },
+    {
+      id: "nfc",
+      label: "Вход по NFC",
+      type: "link",
+      to: "/nfc",
+      primary: true,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
+          <rect
+            x="5"
+            y="4"
+            width="10"
+            height="16"
+            rx="2"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M15 8c2 2 2 6 0 8M18 6c3 3 3 9 0 12"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      ),
+    },
+    {
+      id: "analytics",
+      label: "Журнал",
+      type: "button",
+      onClick: () => {},
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
+          <path
+            d="M4 6h16M4 12h16M4 18h10"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <circle cx="18" cy="18" r="2" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      ),
+    },
+    {
+      id: "context",
+      label: "Контекст",
+      type: "button",
+      onClick: () => {},
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
+          <path
+            d="M12 3v6M12 15v6M3 12h6M15 12h6"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      ),
+    },
+    {
+      id: "export",
+      label: "Выгрузка",
+      type: "button",
+      onClick: () => exportAccessLogCsv(),
+      primary: true,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
+          <rect
+            x="5"
+            y="4"
+            width="14"
+            height="16"
+            rx="3"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M8 8h8M8 12h6M8 16h5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      ),
+    },
+  ];
+
+  const getScale = (index) => {
+    if (mouseX == null) {
+      return 1;
+    }
+    const el = itemRefs.current[index];
+    if (!el) {
+      return 1;
+    }
+    const rect = el.getBoundingClientRect();
+    const isHover =
+      mouseX >= rect.left && mouseX <= rect.right && rect.width > 0;
+    return isHover ? 1.7 : 1;
+  };
+
   return (
-    <div className="bg-white py-40 md:pt-60 md:pb-24">
-      <div className="mx-auto max-w-7xl">
-        <div className="text-center mb-24">
+    <div className="py-16 md:py-24">
+      <div className="mx-auto max-w-5xl">
+        <div className="glass-card rounded-3xl px-6 py-12 text-center md:px-12">
           <h1 className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
              привет
           </h1>
-          <h1 className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl bg-clip-text text-transparent bg-gradient-to-r from-sky-300 to-violet-500">
+          <h1 className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
             Тут что-то должно быть
           </h1>
-          <p className="mt-8 text-md text-gray-600 max-w-3xl mx-4 md:mx-16 lg:mx-auto">
+          <p className="mt-6 text-md text-slate-600 max-w-3xl mx-4 md:mx-16 lg:mx-auto">
             Описание работы, презентация себя и всякое такое
           </p>
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to={"/user-select"}
-              className="flex gap-2 cursor-pointer z-10 py-3 px-6 rounded-full bg-gradient-to-r from-sky-300 to-violet-400"
+          <div className="mt-12 flex justify-center">
+            <div
+              ref={dockRef}
+              onMouseMove={(event) => setMouseX(event.clientX)}
+              onMouseLeave={() => setMouseX(null)}
+              className="glass-card inline-flex items-end gap-8 rounded-3xl px-8 py-7"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="white"
-                className="w-6 h-6"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"
-                />
-              </svg>
-              <span className="text-white">Вход по лицу</span>
-            </Link>
-            <button
-              type="button"
-              className="py-3 px-6 rounded-full bg-gray-100 text-gray-800 border border-gray-200 hover:bg-gray-200"
-            >
-              Альтернативный вход
-            </button>
-            <button
-              type="button"
-              className="py-3 px-6 rounded-full bg-gray-100 text-gray-800 border border-gray-200 hover:bg-gray-200"
-            >
-              Аналитика (журнал)
-            </button>
-            <button
-              type="button"
-              className="py-3 px-6 rounded-full bg-gray-100 text-gray-800 border border-gray-200 hover:bg-gray-200"
-            >
-              Выгрузка
-            </button>
+              {dockItems.map((item, index) => {
+                const scale = getScale(index);
+                const lift = (scale - 1) * 10;
+                const commonClass =
+                  "dock-item flex h-16 w-16 flex-col items-center justify-center gap-2 rounded-2xl text-[11px] font-semibold tracking-tight transition-transform duration-150 ease-out";
+                const className = item.primary
+                  ? `${commonClass} dock-item-primary`
+                  : commonClass;
+
+                const style = {
+                  transform: `translateY(-${lift}px) scale(${scale})`,
+                };
+
+                if (item.type === "link") {
+                  return (
+                    <div
+                      key={item.id}
+                      className="dock-slot flex w-16 items-end justify-center"
+                    >
+                      <Link
+                        to={item.to}
+                        ref={(el) => (itemRefs.current[index] = el)}
+                        className={className}
+                        style={style}
+                      >
+                        {item.icon}
+                      </Link>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    key={item.id}
+                    className="dock-slot flex w-16 items-end justify-center"
+                  >
+                    <button
+                      ref={(el) => (itemRefs.current[index] = el)}
+                      type="button"
+                      onClick={item.onClick}
+                      className={className}
+                      style={style}
+                    >
+                      {item.icon}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-8 text-xs font-semibold text-slate-500">
+            {dockItems.map((item) => (
+              <span key={`${item.id}-label`} className="w-16 text-center">
+                {item.label}
+              </span>
+            ))}
           </div>
         </div>
       </div>

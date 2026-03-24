@@ -7,8 +7,10 @@ function User({ user, type }) {
       value={user}
       className={({ checked }) =>
         `${
-          checked ? "bg-violet-400 bg-opacity-80 text-white" : "bg-white"
-        } relative flex cursor-pointer rounded-lg px-5 py-4 shadow-md focus:outline-none`
+          checked
+            ? "glass-card ring-2 ring-sky-300 text-slate-900"
+            : "glass-card text-slate-700"
+        } relative flex cursor-pointer rounded-2xl px-5 py-4 focus:outline-none`
       }
     >
       {({ checked }) => (
@@ -18,7 +20,7 @@ function User({ user, type }) {
               <RadioGroup.Label
                 as="div"
                 className={`flex items-center gap-x-6 font-medium ${
-                  checked ? "text-white" : "text-gray-900"
+                  checked ? "text-slate-900" : "text-slate-900"
                 }`}
               >
                 <img
