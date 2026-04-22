@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import AuthNfc from "../assets/images/auth-nfc.svg";
 import { useNavigate } from "react-router-dom";
-import { appendAccessLog } from "../utils/auditLog";
+import { appendAccessLog, getAccessLevelById } from "../utils/auditLog";
 
 const accounts = [
   {
@@ -54,9 +54,13 @@ function NfcAuth() {
       JSON.stringify({ status: true, account })
     );
     appendAccessLog({
+      accountId: account?.id || "unknown",
       method: "NFC",
       fullName: account?.fullName || "Unknown",
-      context: "Main Gate",
+      result: "SUCCESS",
+      accessPoint: Math.random() > 0.5 ? "КПП-1" : "КПП-2",
+      accessLevel: getAccessLevelById(account?.id),
+      device: "NFC ACR122U",
     });
     navigate("/protected", { replace: true });
   };

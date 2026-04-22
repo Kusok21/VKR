@@ -3,7 +3,7 @@ import * as faceapi from "face-api.js";
 import AuthIdle from "../assets/images/auth-idle.svg";
 import AuthFace from "../assets/images/auth-face.svg";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { appendAccessLog } from "../utils/auditLog";
+import { appendAccessLog, getAccessLevelById } from "../utils/auditLog";
 
 function Login() {
   const [tempAccount, setTempAccount] = useState("");
@@ -68,10 +68,15 @@ function Login() {
           "faceAuth",
           JSON.stringify({ status: true, account: tempAccount })
         );
+        const accessPoint = Math.random() > 0.5 ? "КПП-1" : "КПП-2";
         appendAccessLog({
+          accountId: tempAccount?.id || "unknown",
           method: "Face Auth",
           fullName: tempAccount?.fullName || "Unknown",
-          context: "Main Gate",
+          result: "SUCCESS",
+          accessPoint,
+          accessLevel: getAccessLevelById(tempAccount?.id),
+          device: "DEXP DF2M3FM1",
         });
         navigate("/protected", { replace: true });
       }

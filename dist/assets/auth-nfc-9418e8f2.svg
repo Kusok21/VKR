@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" rx="24" fill="#F8FAFC"/>
+  <rect x="84" y="72" width="260" height="168" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="104" y="96" width="220" height="20" rx="10" fill="#E2E8F0"/>
+  <rect x="104" y="132" width="180" height="16" rx="8" fill="#E2E8F0"/>
+  <rect x="104" y="158" width="140" height="16" rx="8" fill="#E2E8F0"/>
+  <rect x="320" y="180" width="100" height="60" rx="12" fill="#E0F2FE" stroke="#38BDF8" stroke-width="2"/>
+  <circle cx="352" cy="206" r="8" fill="#38BDF8"/>
+  <circle cx="380" cy="206" r="8" fill="#0EA5E9"/>
+  <rect x="356" y="104" width="200" height="120" rx="20" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <rect x="376" y="124" width="160" height="14" rx="7" fill="#E2E8F0"/>
+  <rect x="376" y="148" width="120" height="14" rx="7" fill="#E2E8F0"/>
+  <rect x="376" y="172" width="90" height="14" rx="7" fill="#E2E8F0"/>
+  <path d="M452 250c0-26 22-48 48-48" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M452 250c0-44 36-80 80-80" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+  <path d="M452 250c0-62 50-112 112-112" stroke="#6366F1" stroke-width="6" stroke-linecap="round" opacity="0.4"/>
+</svg>

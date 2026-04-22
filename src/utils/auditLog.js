@@ -1,5 +1,13 @@
 const STORAGE_KEY = "accessLog";
 
+export function getAccessLevelById(accountId) {
+  const level2 = new Set([
+    "374ed1e4-481b-4074-a26e-6137657c6e35",
+    "43332f46-89a4-435c-880e-4d72bb51149a",
+  ]);
+  return level2.has(accountId) ? 2 : 1;
+}
+
 export function appendAccessLog(entry) {
   const payload = {
     id: crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()),
@@ -26,7 +34,15 @@ function escapeCsvValue(value) {
 
 export function exportAccessLogCsv(filename = "access-log.csv") {
   const rows = getAccessLog();
-  const header = ["Время входа", "Тип входа", "Имя", "Точка/контекст"];
+  const header = [
+    "Время входа",
+    "Тип входа",
+    "Имя",
+    "Результат",
+    "Точка доступа",
+    "Уровень доступа",
+    "Устройство",
+  ];
   const lines = [header.join(",")];
 
   rows.forEach((row) => {
@@ -35,7 +51,10 @@ export function exportAccessLogCsv(filename = "access-log.csv") {
         escapeCsvValue(row.timestamp),
         escapeCsvValue(row.method),
         escapeCsvValue(row.fullName),
-        escapeCsvValue(row.context),
+        escapeCsvValue(row.result),
+        escapeCsvValue(row.accessPoint),
+        escapeCsvValue(row.accessLevel),
+        escapeCsvValue(row.device),
       ].join(",")
     );
   });

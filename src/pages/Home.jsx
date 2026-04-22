@@ -60,8 +60,9 @@ function Home() {
     {
       id: "analytics",
       label: "Журнал",
-      type: "button",
-      onClick: () => {},
+      type: "link",
+      to: "/journal",
+      primary: true,
       icon: (
         <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
           <path
@@ -88,6 +89,37 @@ function Home() {
             strokeLinecap="round"
           />
           <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      ),
+    },
+    {
+      id: "time-tracking",
+      label: "Рабочее время",
+      type: "link",
+      to: "/time-tracking",
+      primary: true,
+      icon: (
+        <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
+          <circle
+            cx="12"
+            cy="12"
+            r="7.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M12 8v4l2.5 2.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M8 3.5h8"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
         </svg>
       ),
     },
