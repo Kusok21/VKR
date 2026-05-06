@@ -12,6 +12,7 @@ import Protected from "./pages/Protected";
 import NfcAuth from "./pages/NfcAuth";
 import Journal from "./pages/Journal";
 import TimeTracking from "./pages/TimeTracking";
+import Analytics from "./pages/Analytics";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -22,6 +23,7 @@ const router = createBrowserRouter(
         <Route path="login" element={<Login />} />
         <Route path="nfc" element={<NfcAuth />} />
         <Route path="journal" element={<Journal />} />
+        <Route path="analytics" element={<Analytics />} />
         <Route path="time-tracking" element={<TimeTracking />} />
         <Route path="protected" element={<Protected />} />
         <Route path="*" element={<Navigate to="/" />} />

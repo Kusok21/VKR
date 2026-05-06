@@ -1,4 +1,4 @@
-const STORAGE_KEY = "accessLog";
+const STORAGE_KEY = "accessLog_v2";
 
 export function getAccessLevelById(accountId) {
   const level2 = new Set([

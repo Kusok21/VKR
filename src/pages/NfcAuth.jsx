@@ -21,7 +21,7 @@ const accounts = [
   },
   {
     id: "88421e2c-ca7a-4332-815f-6e12824e2d05",
-    fullName: "Стасян Авторитет",
+    fullName: "Стас Семиколенов",
     picture: "/88421e2c-ca7a-4332-815f-6e12824e2d05/1.jpg",
   },
   {

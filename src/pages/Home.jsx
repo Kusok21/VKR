@@ -77,9 +77,10 @@ function Home() {
     },
     {
       id: "context",
-      label: "Контекст",
-      type: "button",
-      onClick: () => {},
+      label: "Аналитика",
+      type: "link",
+      to: "/analytics",
+      primary: true,
       icon: (
         <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
           <path
@@ -170,13 +171,13 @@ function Home() {
       <div className="mx-auto max-w-5xl">
         <div className="glass-card rounded-3xl px-6 py-12 text-center md:px-12">
           <h1 className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-             привет
+             Фролов ДВ
           </h1>
           <h1 className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-            Тут что-то должно быть
+            Магистерская диссертация по теме:
           </h1>
           <p className="mt-6 text-md text-slate-600 max-w-3xl mx-4 md:mx-16 lg:mx-auto">
-            Описание работы, презентация себя и всякое такое
+            Разработка мультимодальной системы контроля доступа, учета рабочей силы и аналитики на строительных объектах с использованием распределенной edge-архитектуры
           </p>
           <div className="mt-12 flex justify-center">
             <div

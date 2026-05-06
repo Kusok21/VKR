@@ -1,12 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
 import { getAccessLog } from "../utils/auditLog";
 
+const SCHEDULE_STORAGE_KEY = "workSchedules_v1";
+const DEFAULT_SHIFT = { start: "09:00", end: "18:00" };
 const MORNING_START_MINUTES = 6 * 60;
 const MORNING_END_MINUTES = 10 * 60;
-const LATE_THRESHOLD_MINUTES = 9 * 60;
-const SLIGHT_LATE_THRESHOLD_MINUTES = 9 * 60 + 30;
-const EARLY_LEAVE_THRESHOLD_MINUTES = 17 * 60 + 30;
-const OVERTIME_THRESHOLD_MINUTES = 18 * 60;
+const SLIGHT_LATE_LIMIT_MINUTES = 30;
+const EARLY_LEAVE_MARGIN_MINUTES = 30;
 
 function toLocalDateKey(date) {
   const year = date.getFullYear();
@@ -53,7 +53,24 @@ function getMinutesOfDay(date) {
   return date.getHours() * 60 + date.getMinutes();
 }
 
-function buildTimeTrackingRows() {
+function timeToMinutes(value) {
+  const [hours, minutes] = value.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function formatSchedule(schedule) {
+  return `${schedule.start}-${schedule.end}`;
+}
+
+function getStoredSchedules() {
+  return JSON.parse(localStorage.getItem(SCHEDULE_STORAGE_KEY) || "{}");
+}
+
+function saveStoredSchedules(schedules) {
+  localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(schedules));
+}
+
+function buildTimeTrackingRows(schedules) {
   const events = getAccessLog()
     .map((row) => ({
       ...row,
@@ -85,6 +102,14 @@ function buildTimeTrackingRows() {
 
   return [...grouped.values()]
     .map((group) => {
+      const scheduleKey = group.accountId || group.fullName || "unknown";
+      const schedule = schedules[scheduleKey] || DEFAULT_SHIFT;
+      const shiftStartMinutes = timeToMinutes(schedule.start);
+      const shiftEndMinutes = timeToMinutes(schedule.end);
+      const slightLateThreshold = shiftStartMinutes + SLIGHT_LATE_LIMIT_MINUTES;
+      const earlyLeaveThreshold =
+        shiftEndMinutes - EARLY_LEAVE_MARGIN_MINUTES;
+
       const morningEvents = group.events.filter((event) => {
         const minutes = getMinutesOfDay(event.parsedTimestamp);
         return (
@@ -94,13 +119,13 @@ function buildTimeTrackingRows() {
 
       const eveningEvents = group.events.filter((event) => {
         const minutes = getMinutesOfDay(event.parsedTimestamp);
-        return minutes >= EARLY_LEAVE_THRESHOLD_MINUTES;
+        return minutes >= earlyLeaveThreshold;
       });
 
       const middayEvents = group.events.filter((event) => {
         const minutes = getMinutesOfDay(event.parsedTimestamp);
         return (
-          minutes > MORNING_END_MINUTES && minutes < EARLY_LEAVE_THRESHOLD_MINUTES
+          minutes > MORNING_END_MINUTES && minutes < earlyLeaveThreshold
         );
       });
 
@@ -111,9 +136,9 @@ function buildTimeTrackingRows() {
       let arrivalStatus = "Нет отметки прихода";
       if (checkInEvent) {
         const minutes = getMinutesOfDay(checkInEvent.parsedTimestamp);
-        if (minutes < LATE_THRESHOLD_MINUTES) {
+        if (minutes < shiftStartMinutes) {
           arrivalStatus = "Вовремя";
-        } else if (minutes <= SLIGHT_LATE_THRESHOLD_MINUTES) {
+        } else if (minutes <= slightLateThreshold) {
           arrivalStatus = "Незначительное опоздание";
         } else {
           arrivalStatus = "Опоздание";
@@ -123,7 +148,7 @@ function buildTimeTrackingRows() {
       let departureStatus = "Нет отметки ухода";
       if (checkOutEvent) {
         const minutes = getMinutesOfDay(checkOutEvent.parsedTimestamp);
-        if (minutes > OVERTIME_THRESHOLD_MINUTES) {
+        if (minutes > shiftEndMinutes) {
           departureStatus = "Переработка";
         } else {
           departureStatus = "Штатное завершение дня";
@@ -134,9 +159,11 @@ function buildTimeTrackingRows() {
 
       return {
         key: group.key,
+        scheduleKey,
         date: group.dayKey,
         fullName: group.fullName,
         accessLevel: group.accessLevel,
+        schedule,
         checkIn: checkInEvent?.parsedTimestamp || null,
         checkOut: checkOutEvent?.parsedTimestamp || null,
         arrivalStatus,
@@ -176,7 +203,29 @@ function getBadgeClass(status) {
 }
 
 function TimeTracking() {
-  const rows = buildTimeTrackingRows();
+  const [schedules, setSchedules] = useState(() => getStoredSchedules());
+  const [editingRow, setEditingRow] = useState(null);
+  const [draftSchedule, setDraftSchedule] = useState(DEFAULT_SHIFT);
+  const rows = buildTimeTrackingRows(schedules);
+
+  const openScheduleEditor = (row) => {
+    const schedule = schedules[row.scheduleKey] || DEFAULT_SHIFT;
+    setEditingRow(row);
+    setDraftSchedule(schedule);
+  };
+
+  const saveSchedule = () => {
+    if (!editingRow) {
+      return;
+    }
+    const nextSchedules = {
+      ...schedules,
+      [editingRow.scheduleKey]: draftSchedule,
+    };
+    setSchedules(nextSchedules);
+    saveStoredSchedules(nextSchedules);
+    setEditingRow(null);
+  };
 
   return (
     <div className="mx-auto flex h-full max-w-6xl flex-col justify-center">
@@ -191,9 +240,94 @@ function TimeTracking() {
             </p>
           </div>
           <span className="text-xs font-semibold text-slate-500">
-            Смена 09:00-18:00
+            Смена по умолчанию 09:00-18:00
           </span>
         </div>
+        {editingRow && (
+          <div className="mb-6 rounded-2xl border border-white/40 bg-white/45 p-4 backdrop-blur">
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">
+                  График: {editingRow.fullName}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Новый график применится ко всем расчетам этого сотрудника.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingRow(null)}
+                className="dock-item flex h-10 w-10 items-center justify-center rounded-2xl"
+                title="Закрыть"
+              >
+                <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+                  <path
+                    d="M7 7l10 10M17 7L7 17"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="text-xs font-semibold text-slate-500">
+                Начало
+                <select
+                  value={draftSchedule.start}
+                  onChange={(event) =>
+                    setDraftSchedule((current) => ({
+                      ...current,
+                      start: event.target.value,
+                    }))
+                  }
+                  className="mt-1 block rounded-xl border border-white/50 bg-white/70 px-3 py-2 text-sm text-slate-900 outline-none"
+                >
+                  <option value="08:00">08:00</option>
+                  <option value="08:30">08:30</option>
+                  <option value="09:00">09:00</option>
+                  <option value="09:30">09:30</option>
+                  <option value="10:00">10:00</option>
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-slate-500">
+                Конец
+                <select
+                  value={draftSchedule.end}
+                  onChange={(event) =>
+                    setDraftSchedule((current) => ({
+                      ...current,
+                      end: event.target.value,
+                    }))
+                  }
+                  className="mt-1 block rounded-xl border border-white/50 bg-white/70 px-3 py-2 text-sm text-slate-900 outline-none"
+                >
+                  <option value="16:00">16:00</option>
+                  <option value="17:00">17:00</option>
+                  <option value="17:30">17:30</option>
+                  <option value="18:00">18:00</option>
+                  <option value="19:00">19:00</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                onClick={saveSchedule}
+                className="dock-action flex h-12 w-12 items-center justify-center rounded-2xl"
+                title="Сохранить график"
+              >
+                <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+                  <path
+                    d="M5 12l4 4L19 6"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-slate-500">
@@ -201,12 +335,14 @@ function TimeTracking() {
                 <th className="py-3 pr-4">Дата</th>
                 <th className="py-3 pr-4">Сотрудник</th>
                 <th className="py-3 pr-4">Уровень</th>
+                <th className="py-3 pr-4">График</th>
                 <th className="py-3 pr-4">Приход</th>
                 <th className="py-3 pr-4">Статус прихода</th>
                 <th className="py-3 pr-4">Уход</th>
                 <th className="py-3 pr-4">Статус ухода</th>
                 <th className="py-3 pr-4">Отработано</th>
                 <th className="py-3">Сканирований</th>
+                <th className="py-3">График</th>
               </tr>
             </thead>
             <tbody>
@@ -217,6 +353,7 @@ function TimeTracking() {
                   </td>
                   <td className="py-3 pr-4">{row.fullName}</td>
                   <td className="py-3 pr-4">{row.accessLevel}</td>
+                  <td className="py-3 pr-4">{formatSchedule(row.schedule)}</td>
                   <td className="py-3 pr-4">{formatClock(row.checkIn)}</td>
                   <td className="py-3 pr-4">
                     <span
@@ -241,11 +378,41 @@ function TimeTracking() {
                     {row.workedTime}
                   </td>
                   <td className="py-3">{row.scansCount}</td>
+                  <td className="py-3">
+                    <button
+                      type="button"
+                      onClick={() => openScheduleEditor(row)}
+                      className="dock-item flex h-10 w-10 items-center justify-center rounded-2xl"
+                      title="Изменить график"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+                        <path
+                          d="M12 6v6l3 2"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                        />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="7"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                        />
+                        <path
+                          d="M18 18l2 2"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                  </td>
                 </tr>
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="py-6 text-center text-slate-500">
+                  <td colSpan={11} className="py-6 text-center text-slate-500">
                     Пока нет данных для расчета рабочего времени
                   </td>
                 </tr>
