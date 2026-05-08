@@ -1,11 +1,9 @@
-const STORAGE_KEY = "accessLog_v2";
+import { getAccessLevelByEmployeeId } from "../data/employees";
+
+const STORAGE_KEY = "accessLog_v3";
 
 export function getAccessLevelById(accountId) {
-  const level2 = new Set([
-    "374ed1e4-481b-4074-a26e-6137657c6e35",
-    "43332f46-89a4-435c-880e-4d72bb51149a",
-  ]);
-  return level2.has(accountId) ? 2 : 1;
+  return getAccessLevelByEmployeeId(accountId);
 }
 
 export function appendAccessLog(entry) {
@@ -38,6 +36,7 @@ export function exportAccessLogCsv(filename = "access-log.csv") {
     "Время входа",
     "Тип входа",
     "Имя",
+    "Должность",
     "Результат",
     "Точка доступа",
     "Уровень доступа",
@@ -51,6 +50,7 @@ export function exportAccessLogCsv(filename = "access-log.csv") {
         escapeCsvValue(row.timestamp),
         escapeCsvValue(row.method),
         escapeCsvValue(row.fullName),
+        escapeCsvValue(row.position),
         escapeCsvValue(row.result),
         escapeCsvValue(row.accessPoint),
         escapeCsvValue(row.accessLevel),

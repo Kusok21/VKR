@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { getAccessLog } from "../utils/auditLog";
 
-const SCHEDULE_STORAGE_KEY = "workSchedules_v1";
+const SCHEDULE_STORAGE_KEY = "workSchedules_v2";
 const DEFAULT_SHIFT = { start: "09:00", end: "18:00" };
 const MORNING_START_MINUTES = 6 * 60;
 const MORNING_END_MINUTES = 10 * 60;

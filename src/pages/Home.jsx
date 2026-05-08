@@ -169,9 +169,23 @@ function Home() {
   return (
     <div className="py-16 md:py-24">
       <div className="mx-auto max-w-5xl">
-        <div className="glass-card rounded-3xl px-6 py-12 text-center md:px-12">
+        <div className="glass-card relative rounded-3xl px-6 py-12 text-center md:px-12">
+          <Link
+            to="/employees"
+            className="dock-item absolute right-5 top-5 flex h-12 w-12 items-center justify-center rounded-2xl"
+            title="Сотрудники"
+          >
+            <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+              <path
+                d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM16 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM3.5 19c.7-3 2.4-5 4.5-5s3.8 2 4.5 5M13.5 19c.4-2.1 1.5-3.5 2.9-3.5 1.5 0 2.7 1.4 3.1 3.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </Link>
           <h1 className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-             Фролов ДВ
+             Фролов Д. В.
           </h1>
           <h1 className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
             Магистерская диссертация по теме:

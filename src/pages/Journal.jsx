@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { getAccessLog } from "../utils/auditLog";
+import { getPositionById } from "../data/employees";
 
 function formatTime(value) {
   const date = new Date(value);
@@ -70,6 +71,7 @@ function Journal() {
               <tr className="border-b border-white/40">
                 <th className="py-3 pr-4">Время</th>
                 <th className="py-3 pr-4">Имя</th>
+                <th className="py-3 pr-4">Должность</th>
                 <th className="py-3 pr-4">Тип</th>
                 <th className="py-3 pr-4">Результат</th>
                 <th className="py-3 pr-4">Точка</th>
@@ -90,6 +92,9 @@ function Journal() {
                   >
                     <td className="py-3 pr-4">{formatTime(row.timestamp)}</td>
                     <td className="py-3 pr-4">{row.fullName}</td>
+                    <td className="py-3 pr-4">
+                      {row.position || getPositionById(row.accountId)}
+                    </td>
                     <td className="py-3 pr-4">{row.method}</td>
                     <td className="py-3 pr-4">{row.result}</td>
                     <td className="py-3 pr-4">{row.accessPoint}</td>
@@ -104,7 +109,7 @@ function Journal() {
               {rows.length === 0 && (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="py-6 text-center text-slate-500"
                   >
                     Пока нет событий

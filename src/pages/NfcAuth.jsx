@@ -2,34 +2,9 @@ import React, { useEffect, useMemo } from "react";
 import AuthNfc from "../assets/images/auth-nfc.svg";
 import { useNavigate } from "react-router-dom";
 import { appendAccessLog, getAccessLevelById } from "../utils/auditLog";
+import { employees, getPositionById } from "../data/employees";
 
-const accounts = [
-  {
-    id: "374ed1e4-481b-4074-a26e-6137657c6e35",
-    fullName: "Даниил Фролов",
-    picture: "374ed1e4-481b-4074-a26e-6137657c6e35/1.jpg",
-  },
-  {
-    id: "43332f46-89a4-435c-880e-4d72bb51149a",
-    fullName: "Даня Терновой",
-    picture: "43332f46-89a4-435c-880e-4d72bb51149a/1.jpg",
-  },
-  {
-    id: "b8476d8d-bd7e-405f-aa66-9a22a9727930",
-    fullName: "Илья Шукшин",
-    picture: "/b8476d8d-bd7e-405f-aa66-9a22a9727930/1.jpg",
-  },
-  {
-    id: "88421e2c-ca7a-4332-815f-6e12824e2d05",
-    fullName: "Стас Семиколенов",
-    picture: "/88421e2c-ca7a-4332-815f-6e12824e2d05/1.jpg",
-  },
-  {
-    id: "0c2f5599-9296-4f94-97d5-e773043188ae",
-    fullName: "Дима Викторов",
-    picture: "/0c2f5599-9296-4f94-97d5-e773043188ae/1.jpg",
-  },
-];
+const accounts = employees;
 
 const keyMap = [
   { key: "y", label: "Y", index: 0 },
@@ -57,6 +32,7 @@ function NfcAuth() {
       accountId: account?.id || "unknown",
       method: "NFC",
       fullName: account?.fullName || "Unknown",
+      position: getPositionById(account?.id),
       result: "SUCCESS",
       accessPoint: Math.random() > 0.5 ? "КПП-1" : "КПП-2",
       accessLevel: getAccessLevelById(account?.id),

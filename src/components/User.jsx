@@ -35,7 +35,14 @@ function User({ user, type }) {
                   }
                   alt={user.fullName}
                 />
-                {user.fullName}
+                <span className="flex flex-col text-left">
+                  <span>{user.fullName}</span>
+                  {user.position && (
+                    <span className="text-xs font-semibold text-slate-500">
+                      {user.position}
+                    </span>
+                  )}
+                </span>
               </RadioGroup.Label>
             </div>
           </div>

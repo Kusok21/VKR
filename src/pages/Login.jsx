@@ -4,6 +4,7 @@ import AuthIdle from "../assets/images/auth-idle.svg";
 import AuthFace from "../assets/images/auth-face.svg";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { appendAccessLog, getAccessLevelById } from "../utils/auditLog";
+import { getPositionById } from "../data/employees";
 
 function Login() {
   const [tempAccount, setTempAccount] = useState("");
@@ -73,6 +74,7 @@ function Login() {
           accountId: tempAccount?.id || "unknown",
           method: "Face Auth",
           fullName: tempAccount?.fullName || "Unknown",
+          position: getPositionById(tempAccount?.id),
           result: "SUCCESS",
           accessPoint,
           accessLevel: getAccessLevelById(tempAccount?.id),
