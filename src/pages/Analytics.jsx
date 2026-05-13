@@ -142,13 +142,21 @@ function buildAttendanceRows(events, schedules) {
 
       let departureStatus = "Нет ухода";
       if (checkOutMinutes != null) {
-        departureStatus =
-          checkOutMinutes > shiftEnd ? "Переработка" : "Штатный уход";
+        if (checkOutMinutes < shiftEnd) {
+          departureStatus = "Ранний уход";
+        } else if (checkOutMinutes > shiftEnd) {
+          departureStatus = "Переработка";
+        } else {
+          departureStatus = "Штатный уход";
+        }
       }
 
       return {
         ...group,
         schedule,
+        shiftStart,
+        shiftEnd,
+        earlyLeaveThreshold,
         checkInMinutes,
         checkOutMinutes,
         workedMinutes,
@@ -171,6 +179,96 @@ function groupAverage(items, keyGetter, valueGetter) {
   return Object.entries(grouped)
     .map(([label, values]) => ({ label, value: average(values) || 0 }))
     .sort((a, b) => b.value - a.value);
+}
+
+function countEventsByDay(events) {
+  const counts = countBy(events, (event) => toLocalDateKey(event.parsedTimestamp));
+  return Object.entries(counts)
+    .map(([dayKey, value]) => ({
+      dayKey,
+      label: formatDateShort(dayKey),
+      value,
+    }))
+    .sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+}
+
+function averageWorkByDay(rows) {
+  const grouped = {};
+  rows.forEach((row) => {
+    if (!Number.isFinite(row.workedMinutes)) {
+      return;
+    }
+
+    if (!grouped[row.dayKey]) {
+      grouped[row.dayKey] = [];
+    }
+
+    grouped[row.dayKey].push(row.workedMinutes);
+  });
+
+  return Object.entries(grouped)
+    .map(([dayKey, values]) => ({
+      dayKey,
+      label: formatDateShort(dayKey),
+      value: average(values) || 0,
+    }))
+    .sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+}
+
+function getScheduleComplianceStats(rows) {
+  if (rows.length === 0) {
+    return {
+      score: 0,
+      onTimePercent: 0,
+      checkoutPercent: 0,
+      fullDayPercent: 0,
+      noEarlyLeavePercent: 0,
+    };
+  }
+
+  const onTimeRows = rows.filter((row) => {
+    if (!Number.isFinite(row.checkInMinutes)) {
+      return false;
+    }
+
+    return row.checkInMinutes <= row.shiftStart + SLIGHT_LATE_LIMIT_MINUTES;
+  });
+  const checkoutRows = rows.filter((row) => Number.isFinite(row.checkOutMinutes));
+  const fullDayRows = rows.filter((row) => {
+    if (!Number.isFinite(row.workedMinutes)) {
+      return false;
+    }
+
+    const plannedMinutes = row.shiftEnd - row.shiftStart;
+    return row.workedMinutes >= plannedMinutes - EARLY_LEAVE_MARGIN_MINUTES;
+  });
+  const noEarlyLeaveRows = rows.filter((row) => {
+    if (!Number.isFinite(row.checkOutMinutes)) {
+      return false;
+    }
+
+    return row.checkOutMinutes >= row.earlyLeaveThreshold;
+  });
+
+  const toPercent = (count) => Math.round((count / rows.length) * 100);
+  const onTimePercent = toPercent(onTimeRows.length);
+  const checkoutPercent = toPercent(checkoutRows.length);
+  const fullDayPercent = toPercent(fullDayRows.length);
+  const noEarlyLeavePercent = toPercent(noEarlyLeaveRows.length);
+  const score = Math.round(
+    onTimePercent * 0.35 +
+      checkoutPercent * 0.25 +
+      fullDayPercent * 0.25 +
+      noEarlyLeavePercent * 0.15
+  );
+
+  return {
+    score,
+    onTimePercent,
+    checkoutPercent,
+    fullDayPercent,
+    noEarlyLeavePercent,
+  };
 }
 
 function KpiCard({ label, value }) {
@@ -346,28 +444,47 @@ function LineChart({ items }) {
   );
 }
 
-function Gauge({ value }) {
-  const safeValue = Math.max(0, Math.min(100, value));
-  const angle = (safeValue / 100) * 180;
+function ScheduleCompliance({ stats }) {
+  const factors = [
+    { label: "Приход без существенного опоздания", value: stats.onTimePercent, color: "#2563eb" },
+    { label: "Есть отметка ухода", value: stats.checkoutPercent, color: "#0ea5e9" },
+    { label: "Отработана полная смена", value: stats.fullDayPercent, color: "#22c55e" },
+    { label: "Нет раннего ухода", value: stats.noEarlyLeavePercent, color: "#f59e0b" },
+  ];
+
+  const scoreColor =
+    stats.score >= 85 ? "text-emerald-600" : stats.score >= 65 ? "text-amber-500" : "text-red-500";
 
   return (
-    <div className="flex flex-col items-center gap-3 pt-2">
-      <div className="relative h-32 w-56 overflow-hidden">
-        <div
-          className="absolute left-0 top-0 h-56 w-56 rounded-full"
-          style={{
-            background:
-              "conic-gradient(from 270deg, #22c55e 0deg, #f59e0b 90deg, #ef4444 180deg, transparent 180deg)",
-          }}
-        />
-        <div className="absolute left-6 top-6 h-44 w-44 rounded-full bg-white/75 backdrop-blur" />
-        <div
-          className="absolute bottom-0 left-1/2 h-1 w-24 origin-left rounded-full bg-slate-900"
-          style={{ transform: `rotate(${angle + 180}deg)` }}
-        />
+    <div className="grid gap-5 md:grid-cols-[180px_1fr]">
+      <div className="flex flex-col justify-center rounded-3xl border border-slate-300/70 bg-white/35 p-5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+        <div className={`text-5xl font-black tracking-tight ${scoreColor}`}>{stats.score}%</div>
+        <div className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+          соблюдение графика
+        </div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/60">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-blue-600 via-sky-400 to-emerald-400"
+            style={{ width: `${stats.score}%` }}
+          />
+        </div>
       </div>
-      <div className="text-3xl font-extrabold text-slate-900">{Math.round(safeValue)}%</div>
-      <div className="text-xs font-semibold text-slate-500">доля опозданий</div>
+      <div className="space-y-3 self-center">
+        {factors.map((factor) => (
+          <div key={factor.label}>
+            <div className="mb-1 flex items-center justify-between gap-3 text-xs font-semibold text-slate-600">
+              <span>{factor.label}</span>
+              <span>{factor.value}%</span>
+            </div>
+            <div className="h-3 overflow-hidden rounded-full bg-white/55">
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${factor.value}%`, backgroundColor: factor.color }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -497,14 +614,13 @@ function Analytics() {
   const objectAvgWorked = average(objectAttendanceRows.map((row) => row.workedMinutes));
   const objectLateCount = objectAttendanceRows.filter((row) => row.arrivalStatus.includes("опоздание")).length;
   const objectOvertimeCount = objectAttendanceRows.filter((row) => row.departureStatus === "Переработка").length;
-  const latePercent =
-    objectAttendanceRows.length > 0 ? (objectLateCount / objectAttendanceRows.length) * 100 : 0;
+  const scheduleComplianceStats = getScheduleComplianceStats(objectAttendanceRows);
 
   const methodItems = toChartItems(countBy(events, (event) => event.method));
   const accessPointItems = toChartItems(countBy(events, (event) => event.accessPoint));
   const arrivalItems = toChartItems(countBy(objectAttendanceRows, (row) => row.arrivalStatus));
   const departureItems = toChartItems(countBy(objectAttendanceRows, (row) => row.departureStatus));
-  const eventDayItems = toChartItems(countBy(events, (event) => formatDateShort(toLocalDateKey(event.parsedTimestamp)))).reverse();
+  const eventDayItems = countEventsByDay(events);
   const employeeActivityItems = toChartItems(
     countBy(events, (event) => `${event.fullName} · ${event.position || getPositionById(event.accountId)}`)
   ).slice(0, 8);
@@ -519,13 +635,7 @@ function Analytics() {
     (row) => `${row.fullName} · ${getPositionById(row.userKey)}`,
     (row) => row.workedMinutes
   ).slice(0, 8);
-  const avgWorkedByDayItems = groupAverage(
-    objectAttendanceRows,
-    (row) => formatDateShort(row.dayKey),
-    (row) => row.workedMinutes
-  )
-    .reverse()
-    .slice(-8);
+  const avgWorkedByDayItems = averageWorkByDay(objectAttendanceRows).slice(-8);
 
   return (
     <div className="mx-auto flex h-full max-w-7xl flex-col justify-center py-6">
@@ -648,7 +758,7 @@ function Analytics() {
               <ChartPanel title="События по дням">
                 <VerticalBars
                   items={eventDayItems.slice(-8)}
-                  maxValue={Math.max(1, ...eventDayItems.map((item) => item.value))}
+                  maxValue={Math.max(1, ...eventDayItems.slice(-8).map((item) => item.value))}
                 />
               </ChartPanel>
               <ChartPanel title="Средняя отработка по дням">
@@ -678,8 +788,8 @@ function Analytics() {
                   valueFormatter={minutesToDuration}
                 />
               </ChartPanel>
-              <ChartPanel title="Индекс дисциплины">
-                <Gauge value={latePercent} />
+              <ChartPanel title="Индекс соблюдения графика">
+                <ScheduleCompliance stats={scheduleComplianceStats} />
               </ChartPanel>
               <ChartPanel title="Активность по часам">
                 <Heatmap events={events} />

@@ -188,7 +188,7 @@ function Home() {
              Фролов Д. В.
           </h1>
           <h1 className="block text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-            Магистерская диссертация по теме:
+            Выпускная квалификационная работа на тему:
           </h1>
           <p className="mt-6 text-md text-slate-600 max-w-3xl mx-4 md:mx-16 lg:mx-auto">
             Разработка мультимодальной системы контроля доступа, учета рабочей силы и аналитики на строительных объектах с использованием распределенной edge-архитектуры
